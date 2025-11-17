@@ -1,0 +1,15 @@
+# AWS Cleanup
+boto3>=1.26.0
+
+# Log Analyzer
+python-dateutil>=2.8.0
+
+# GitHub Backup
+requests>=2.28.0
+
+# Env Manager
+cryptography>=39.0.0
+PyYAML>=6.0
+
+# Common dependencies
+colorama>=0.4.6  # Cross-platform colored terminal output

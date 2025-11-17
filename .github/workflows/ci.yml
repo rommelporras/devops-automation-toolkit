@@ -1,0 +1,125 @@
+name: CI - DevOps Automation Toolkit
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    name: Lint and Test Python Scripts
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pylint black flake8
+
+      - name: Run Black (code formatting check)
+        run: |
+          black --check --diff aws-cleanup/*.py log-analyzer/*.py github-backup/*.py env-manager/*.py || true
+
+      - name: Run Flake8 (linting)
+        run: |
+          flake8 aws-cleanup/*.py log-analyzer/*.py github-backup/*.py env-manager/*.py --max-line-length=120 --extend-ignore=E203,W503 || true
+
+      - name: Test script help outputs
+        run: |
+          echo "Testing AWS Cleanup --help"
+          python aws-cleanup/cleanup.py --help
+
+          echo "Testing Log Analyzer --help"
+          python log-analyzer/analyze.py --help
+
+          echo "Testing GitHub Backup --help"
+          python github-backup/backup.py --help
+
+          echo "Testing Env Manager --help"
+          python env-manager/manager.py --help
+
+      - name: Verify scripts are executable
+        run: |
+          test -x aws-cleanup/cleanup.py
+          test -x log-analyzer/analyze.py
+          test -x github-backup/backup.py
+          test -x env-manager/manager.py
+
+  security-scan:
+    name: Security Vulnerability Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install bandit safety
+
+      - name: Run Bandit (security linter)
+        run: |
+          bandit -r aws-cleanup/ log-analyzer/ github-backup/ env-manager/ -ll || true
+
+      - name: Check dependencies for vulnerabilities
+        run: |
+          safety check --json || true
+
+  documentation-check:
+    name: Documentation Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check README files exist
+        run: |
+          test -f README.md
+          test -f aws-cleanup/README.md
+          test -f log-analyzer/README.md
+          test -f github-backup/README.md
+          test -f env-manager/README.md
+
+      - name: Check requirements files exist
+        run: |
+          test -f requirements.txt
+          test -f aws-cleanup/requirements.txt
+          test -f log-analyzer/requirements.txt
+          test -f github-backup/requirements.txt
+          test -f env-manager/requirements.txt
+
+      - name: Validate markdown
+        uses: DavidAnson/markdownlint-cli2-action@v13
+        with:
+          globs: '**/*.md'
+        continue-on-error: true
