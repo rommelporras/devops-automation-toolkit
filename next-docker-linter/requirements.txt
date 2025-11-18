@@ -1,0 +1,9 @@
+# Next.js Docker Linter - Requirements
+#
+# This tool uses only Python standard library (no external dependencies required)
+# Python 3.7+ is required
+#
+# To verify Python version:
+#   python --version
+#
+# No packages to install!

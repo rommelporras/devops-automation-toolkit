@@ -1,0 +1,16 @@
+# AWS CUR Kubernetes Parser - Requirements
+
+# AWS SDK for Python
+boto3>=1.28.0
+
+# Data analysis and manipulation
+pandas>=2.0.0
+
+# Parquet file support (optional but recommended for faster parsing)
+pyarrow>=12.0.0
+
+# Installation:
+#   pip install -r requirements.txt
+#
+# Or install individually:
+#   pip install boto3 pandas pyarrow

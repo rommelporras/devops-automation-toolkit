@@ -10,6 +10,8 @@ Production-ready Python automation scripts for common DevOps tasks. Built from r
 
 | Tool | Description | AWS Required |
 |------|-------------|--------------|
+| **[Next.js Docker Linter](#nextjs-docker-linter)** | Lint Next.js 16+ Dockerfiles for production best practices and security | ❌ No |
+| **[AWS CUR K8s Parser](#aws-cur-k8s-parser)** | Parse AWS Cost and Usage Reports for EKS namespace-level cost allocation | ✅ Yes |
 | **[AWS Cleanup](#aws-cleanup)** | Find and remove unused AWS resources (EBS volumes, Elastic IPs, RDS instances) | ✅ Yes |
 | **[Log Analyzer](#log-analyzer)** | Analyze application logs for errors, patterns, and anomalies | ❌ No |
 | **[GitHub Backup](#github-backup)** | Backup all repositories from GitHub account or organization | ❌ No |
@@ -34,6 +36,8 @@ cd devops-automation-toolkit
 pip install -r requirements.txt
 
 # Or install dependencies for specific tools
+pip install -r next-docker-linter/requirements.txt
+pip install -r aws-cur-k8s-parser/requirements.txt
 pip install -r aws-cleanup/requirements.txt
 pip install -r log-analyzer/requirements.txt
 pip install -r github-backup/requirements.txt
@@ -41,6 +45,83 @@ pip install -r env-manager/requirements.txt
 ```
 
 ## 🛠️ Tools Documentation
+
+### Next.js Docker Linter
+
+Lint Next.js 16+ Docker configurations for production best practices and security.
+
+**Features:**
+- ✅ Validates `output: 'standalone'` in Next.js config
+- 🏗️ Checks multi-stage Docker builds (deps → builder → runner)
+- 🐳 Ensures minimal base images (node:alpine vs node:20)
+- 🔒 Verifies non-root user execution (security)
+- ⚡ Zero dependencies (Python stdlib only)
+- 🎯 Color-coded output with actionable recommendations
+
+**Usage:**
+
+```bash
+cd next-docker-linter
+
+# Lint a Next.js project
+python lint_nextjs_docker.py /path/to/nextjs-app
+
+# Strict mode (treat warnings as errors)
+python lint_nextjs_docker.py /path/to/nextjs-app --strict
+
+# Get help
+python lint_nextjs_docker.py --help
+```
+
+**What it checks:**
+- Next.js config has `output: 'standalone'` enabled
+- Dockerfile uses multi-stage builds (not single-stage)
+- Final stage uses minimal Alpine images
+- Standalone build and static assets are properly copied
+- Container runs as non-root user
+
+**[Full Next.js Docker Linter Documentation →](next-docker-linter/README.md)**
+
+---
+
+### AWS CUR K8s Parser
+
+Parse AWS Cost and Usage Reports for EKS namespace-level cost allocation.
+
+**Features:**
+- 💰 Leverages Oct 2025 AWS feature (native K8s labels in CUR)
+- 📦 Finds and downloads latest CUR from S3 automatically
+- 🔍 Filters for Amazon EKS costs only (from millions of rows)
+- 📊 Aggregates by Kubernetes namespace
+- 🎨 Color-coded terminal output
+- 📤 Export to CSV or JSON for dashboards
+
+**Usage:**
+
+```bash
+cd aws-cur-k8s-parser
+
+# Parse latest CUR file
+python parse_cur_k8s.py --bucket my-cur-bucket --prefix cur-reports/
+
+# Filter by specific month
+python parse_cur_k8s.py --bucket my-cur-bucket --month 2025-01
+
+# Export to CSV
+python parse_cur_k8s.py --bucket my-cur-bucket --output costs.csv
+
+# Get help
+python parse_cur_k8s.py --help
+```
+
+**Prerequisites:**
+- AWS CUR enabled with Kubernetes resource tags (Oct 2025+ feature)
+- boto3, pandas, and pyarrow installed
+- AWS credentials with S3 read access to CUR bucket
+
+**[Full AWS CUR K8s Parser Documentation →](aws-cur-k8s-parser/README.md)**
+
+---
 
 ### AWS Cleanup
 
